@@ -1,0 +1,376 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:em-mlops-deploy:r6:metadata-schema:0.1.0",
+  "title": "EM MLOps Deploy — contrat candidat de métadonnées R6",
+  "description": "Schéma documentaire proposé. Il ne constitue pas un enregistrement d'expérience, de modèle ou d'approbation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "record_type",
+    "lifecycle_state",
+    "run_status",
+    "created_at_utc",
+    "source",
+    "task",
+    "evaluation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "record_type": {
+      "enum": ["experiment", "model_candidate", "artifact", "review_event"]
+    },
+    "lifecycle_state": {
+      "enum": [
+        "DRAFT",
+        "BLOCKED",
+        "READY_FOR_EVALUATION",
+        "EVALUATED",
+        "PENDING_REVIEW",
+        "APPROVED_FOR_DEMO",
+        "APPROVED_FOR_PRODUCTION",
+        "REJECTED",
+        "DEPRECATED",
+        "ARCHIVED"
+      ]
+    },
+    "run_status": {
+      "enum": ["NOT_RUN", "RUNNING", "SUCCEEDED", "FAILED", "BLOCKED", "SIMULATED"]
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at_utc": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "purpose": {
+      "type": ["string", "null"],
+      "maxLength": 500
+    },
+    "owner_role": {
+      "type": ["string", "null"],
+      "maxLength": 80
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "task": {
+      "$ref": "#/$defs/task"
+    },
+    "code": {
+      "anyOf": [{"$ref": "#/$defs/code"}, {"type": "null"}]
+    },
+    "environment": {
+      "anyOf": [{"$ref": "#/$defs/environment"}, {"type": "null"}]
+    },
+    "split": {
+      "anyOf": [{"$ref": "#/$defs/split"}, {"type": "null"}]
+    },
+    "preprocessing": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/preprocessingStep"}
+    },
+    "model": {
+      "anyOf": [{"$ref": "#/$defs/model"}, {"type": "null"}]
+    },
+    "evaluation": {
+      "$ref": "#/$defs/evaluation"
+    },
+    "lineage": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1, "maxLength": 128},
+      "uniqueItems": true
+    },
+    "review": {
+      "anyOf": [{"$ref": "#/$defs/review"}, {"type": "null"}]
+    },
+    "retention": {
+      "anyOf": [{"$ref": "#/$defs/retention"}, {"type": "null"}]
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "nullableText": {
+      "type": ["string", "null"],
+      "maxLength": 512
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "name",
+        "version",
+        "media_type",
+        "size_bytes",
+        "sha256",
+        "storage_ref",
+        "parent_artifact_ids"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "storage_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "Référence logique contrôlée; jamais un chemin utilisateur ou une URI contenant des credentials."
+        },
+        "created_at_utc": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "parent_artifact_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1, "maxLength": 128},
+          "uniqueItems": true
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_ref", "authorization_ref", "authorization_scope", "artifact"],
+      "properties": {
+        "source_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "doi": {"$ref": "#/$defs/nullableText"},
+        "dataset_id": {"$ref": "#/$defs/nullableText"},
+        "representation": {"$ref": "#/$defs/nullableText"},
+        "license_label": {"$ref": "#/$defs/nullableText"},
+        "authorization_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorization_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "artifact": {
+          "$ref": "#/$defs/artifact"
+        }
+      }
+    },
+    "classDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_code", "semantic_label"],
+      "properties": {
+        "raw_code": {"type": "string", "minLength": 1, "maxLength": 64},
+        "semantic_label": {"type": "string", "minLength": 1, "maxLength": 128}
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_type", "target_column", "target_mapping_status", "observed_target_codes"],
+      "properties": {
+        "task_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "target_column": {"$ref": "#/$defs/nullableText"},
+        "target_mapping_status": {
+          "enum": ["UNKNOWN", "VERIFIED_PRIMARY", "RAW_CODE_ONLY", "NOT_APPLICABLE"]
+        },
+        "observed_target_codes": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1, "maxLength": 64},
+          "uniqueItems": true
+        },
+        "mapping_source_ref": {"$ref": "#/$defs/nullableText"},
+        "semantic_classes": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/classDefinition"},
+          "uniqueItems": true
+        },
+        "positive_class": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository_ref": {"$ref": "#/$defs/nullableText"},
+        "commit_sha": {"$ref": "#/$defs/nullableText"},
+        "entrypoint_ref": {"$ref": "#/$defs/nullableText"},
+        "config_sha256": {
+          "anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        },
+        "code_archive_sha256": {
+          "anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "python_version": {"$ref": "#/$defs/nullableText"},
+        "platform": {"$ref": "#/$defs/nullableText"},
+        "architecture": {"$ref": "#/$defs/nullableText"},
+        "dependency_lock_sha256": {
+          "anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        },
+        "container_digest": {"$ref": "#/$defs/nullableText"},
+        "hardware_profile": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["NOT_CREATED", "CREATED", "NOT_APPLICABLE"]},
+        "strategy": {"$ref": "#/$defs/nullableText"},
+        "group_key": {"$ref": "#/$defs/nullableText"},
+        "seed": {"type": ["integer", "null"]},
+        "requested_ratios": {
+          "type": ["object", "null"],
+          "additionalProperties": {"$ref": "#/$defs/ratio"}
+        },
+        "actual_supports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["partition", "count"],
+            "properties": {
+              "partition": {"type": "string", "minLength": 1, "maxLength": 64},
+              "count": {"type": "integer", "minimum": 0},
+              "label_code": {"$ref": "#/$defs/nullableText"},
+              "semantic_label": {"$ref": "#/$defs/nullableText"}
+            }
+          }
+        },
+        "assignment_manifest_sha256": {
+          "anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        }
+      }
+    },
+    "preprocessingStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "fit_scope"],
+      "properties": {
+        "operation": {"type": "string", "minLength": 1, "maxLength": 128},
+        "version": {"$ref": "#/$defs/nullableText"},
+        "fit_scope": {"enum": ["TRAIN_ONLY", "DETERMINISTIC_NO_FIT", "NOT_APPLICABLE", "UNKNOWN"]}
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {"$ref": "#/$defs/nullableText"},
+        "framework": {"$ref": "#/$defs/nullableText"},
+        "framework_version": {"$ref": "#/$defs/nullableText"},
+        "parameters_sha256": {
+          "anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        },
+        "artifact_ref": {"$ref": "#/$defs/nullableText"},
+        "serialization_format": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "split_ref"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 128},
+        "value": {"type": "number"},
+        "split_ref": {"type": "string", "minLength": 1, "maxLength": 128},
+        "label_code": {"$ref": "#/$defs/nullableText"},
+        "semantic_label": {"$ref": "#/$defs/nullableText"},
+        "support": {"type": ["integer", "null"], "minimum": 0},
+        "threshold": {"type": ["number", "null"]}
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "metrics"],
+      "properties": {
+        "status": {"enum": ["NOT_RUN", "BLOCKED", "COMPLETED", "SIMULATED"]},
+        "metrics": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/metric"}
+        },
+        "report_ref": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["NOT_REVIEWED", "PENDING", "APPROVED_FOR_DEMO", "APPROVED_FOR_PRODUCTION", "REJECTED"]},
+        "reviewer_role": {"$ref": "#/$defs/nullableText"},
+        "reviewed_at_utc": {"type": ["string", "null"], "format": "date-time"},
+        "scope": {"$ref": "#/$defs/nullableText"},
+        "rationale_ref": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "classification": {"$ref": "#/$defs/nullableText"},
+        "retention_policy_ref": {"$ref": "#/$defs/nullableText"},
+        "review_due_utc": {"type": ["string", "null"], "format": "date-time"},
+        "deletion_due_utc": {"type": ["string", "null"], "format": "date-time"}
+      }
+    }
+  }
+}

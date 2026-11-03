@@ -1,0 +1,28 @@
+# Workbench and generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Archive/historical snapshots require explicit rights and context review before publication
+/99_ARCHIVE/
+
+# R5 source data and results: local research scope only; no GitHub publication authorized
+/13_DATASETS_ET_RESULTATS/R5_DATASET_UCI_327_API.csv
+/13_DATASETS_ET_RESULTATS/R5_RESULTATS_PREVIEW_SPLIT_ASSISTANT_SEED_12000.json
+/13_DATASETS_ET_RESULTATS/R5_RESULTATS_RUN_ASSISTANT_20261028T001740Z.json
+/13_DATASETS_ET_RESULTATS/R5_PARAMETRES_MODELE_ASSISTANT_20261028T001740Z.json
+
+# User-provided source documents and locally retained legal source files: review rights, size, privacy and authorization first
+/00_GOUVERNANCE/PHASE_A_CONFIRMER_PROMPT_RECHERCHE_EM_MLOPS_DEPLOY_V1_0.md
+/01_CONTEXTE_PROJET/PHASE_A_CONFIRMER_BLUEPRINT_SOURCE_EM_MLOPS_DEPLOY_V0_1.md
+/02_RECHERCHE_ET_SOURCES/R2_SOURCE_LOI_2017_20.pdf
+/02_RECHERCHE_ET_SOURCES/R2_EXTRAIT_LOI_2017_20.txt
+/02_RECHERCHE_ET_SOURCES/R5_SOURCE_DESCRIPTION_FONCTIONNALITES_UCI_327.docx
+
+# Historical capture may expose user workstation paths
+/99_ARCHIVE/R5_CAPTURE_PC_TENTATIVE_HISTORIQUE.png
